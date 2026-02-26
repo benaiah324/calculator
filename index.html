@@ -10,7 +10,11 @@
     <div class="calculator-container">
         <h1>Calculator</h1>
         
-        <div class="display" id="display">0</div>
+        <!-- container holding both expression and main display -->
+        <div class="display-wrapper">
+            <div class="expression-display" id="expression">&nbsp;</div>
+            <div class="display" id="display">0</div>
+        </div>
 
         <div class="buttons-grid">
             <button class="btn-clear" onclick="clearDisplay()">C</button>

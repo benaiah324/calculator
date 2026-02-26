@@ -1,3 +1,11 @@
+// ========== CALCULATOR STATE VARIABLES ==========
+
+let currentInput = '0';      // The number currently being entered/displayed
+let previousNumber = null;   // The first number in an operation
+let operation = null;        // The current operation (+, -, *, /)
+let shouldResetDisplay = false; // Flag to reset display on next digit
+let expressionString = '';   // Human-readable expression shown above main display
+
 // ========== BASIC CALCULATOR FUNCTIONS ==========
 
 /**
@@ -67,53 +75,97 @@ function operate(operator, a, b) {
 
 // ========== UI HANDLER FUNCTIONS ==========
 
-function getInputValues() {
-    const num1 = parseFloat(document.getElementById('num1').value);
-    const num2 = parseFloat(document.getElementById('num2').value);
+/**
+ * Update the display element with the current input value
+ */
+function updateDisplay() {
+    document.getElementById('display').innerText = currentInput;
+}
 
-    if (isNaN(num1) || isNaN(num2)) {
-        return null;
+/**
+ * Update the expression display element based on current state
+ */
+function updateExpression() {
+    let expr = '';
+    if (previousNumber !== null && operation !== null) {
+        expr = previousNumber + ' ' + operation;
+        if (!shouldResetDisplay) {
+            expr += ' ' + currentInput;
+        }
+    } else {
+        expr = currentInput;
     }
-
-    return { num1, num2 };
+    expressionString = expr;
+    document.getElementById('expression').innerText = expressionString;
 }
 
+/**
+ * Handle digit button clicks
+ * Appends digit to current input and updates display
+ * @param {string} digit - The digit or decimal point to append ('0'-'9' or '.')
+ */
 function handleDigit(digit) {
-    // TODO: Append digit to display
-    console.log('Digit pressed:', digit);
+    // Reset display if a new number should be started
+    if (shouldResetDisplay) {
+        currentInput = digit;
+        shouldResetDisplay = false;
+    } else {
+        // Prevent leading zeros (unless it's just "0" or "0.")
+        if (currentInput === '0' && digit !== '.') {
+            currentInput = digit;
+        } else if (digit === '.' && currentInput.includes('.')) {
+            // Prevent multiple decimal points
+            return;
+        } else {
+            // Append digit to current input
+            currentInput += digit;
+        }
+    }
+    
+    updateDisplay();
+    updateExpression();
 }
 
+/**
+ * Handle operator button clicks
+ * Stores the current input and operator for the next calculation
+ * @param {string} operator - The operator to apply: '+', '-', '*', or '/'
+ */
 function handleOperator(operator) {
-    // TODO: Handle operator selection
-    console.log('Operator pressed:', operator);
+    previousNumber = parseFloat(currentInput);
+    operation = operator;
+    shouldResetDisplay = true;
+    updateExpression();
 }
 
+/**
+ * Handle equals button click
+ * Performs the calculation and displays the result
+ */
 function handleEquals() {
-    // TODO: Calculate and display result
-    console.log('Equals pressed');
+    if (previousNumber === null || operation === null) {
+        return;
+    }
+    
+    const result = operate(operation, previousNumber, parseFloat(currentInput));
+    currentInput = String(result);
+    previousNumber = null;
+    operation = null;
+    shouldResetDisplay = true;
+    updateDisplay();
+    updateExpression();
 }
 
+/**
+ * Clear the calculator display and reset all state
+ */
 function clearDisplay() {
-    // TODO: Clear the display
-    console.log('Clear pressed');
-    document.getElementById('display').innerText = '0';
+    currentInput = '0';
+    previousNumber = null;
+    operation = null;
+    shouldResetDisplay = false;
+    updateDisplay();
+    updateExpression();
 }
 
-// ========== CONSOLE LOGGING ==========
 
-console.log('%c=== Calculator Functions Loaded ===', 'color: green; font-size: 16px; font-weight: bold;');
-console.log('Available functions:');
-console.log('  • add(a, b)');
-console.log('  • subtract(a, b)');
-console.log('  • multiply(a, b)');
-console.log('  • divide(a, b)');
-console.log('  • operate(operator, a, b) - Performs operation based on operator');
-console.log('\nExamples:');
-console.log('  add(5, 3) =', add(5, 3));
-console.log('  subtract(10, 4) =', subtract(10, 4));
-console.log('  multiply(6, 7) =', multiply(6, 7));
-console.log('  divide(20, 4) =', divide(20, 4));
-console.log('  operate("+", 5, 3) =', operate('+', 5, 3));
-console.log('  operate("-", 10, 4) =', operate('-', 10, 4));
-console.log('  operate("*", 6, 7) =', operate('*', 6, 7));
-console.log('  operate("/", 20, 4) =', operate('/', 20, 4));
